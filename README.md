@@ -45,8 +45,8 @@ Settings are stored per project in `<project>.bscan.json` next to the KiCad
 project. Without a KiCad project (no board open, or no KiCad at all) they go
 to a file of their own: by default `no-project.bscan.json` in the user's
 configuration folder (`~/.config/kicad-bscan/` on Linux, `%APPDATA%\kicad-bscan\`
-on Windows); **Settings file...** opens another one or saves them as a new
-one, e.g. one per board.
+on Windows, `~/Library/Preferences/kicad-bscan` on macOS);
+**Settings file...** opens another one or saves them as a new one, e.g. one per board.
 
 ## Requirements
 
@@ -55,7 +55,7 @@ one, e.g. one per board.
   plugin connects to OpenOCD's Tcl port (default `localhost:6666`).
 - **BSDL files** for the chips you want to look at (from the chip vendor; for
   FPGAs usually shipped with the vendor tools).
-- **Linux or Windows.** Tested on Fedora (KiCad 9) and Windows (KiCad 10).
+- **Linux or Windows or macOS.** Tested on Fedora (KiCad 9), Windows (KiCad 10) and macOS (KiCad 10).
 
 ## Installation
 
@@ -65,6 +65,11 @@ The plugin is built from source.
 
 ```sh
 sudo dnf install cmake gcc-c++ protobuf-devel protobuf-compiler nng-devel wxGTK-devel json-devel
+```
+
+Install the runtime dependency OpenOCD
+```sh
+sudo dnf install openocd
 ```
 
 Needed: a C++23 compiler (GCC ≥ 13), wxWidgets ≥ 3.2, Protobuf, NNG,
@@ -80,8 +85,36 @@ pacman -S git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake \
           mingw-w64-ucrt-x86_64-nlohmann-json
 ```
 
-The steps below are the same in that shell. MSYS2 also has OpenOCD
-(`mingw-w64-ucrt-x86_64-openocd`, without the optional extensions).
+Install the runtime dependency OpenOCD
+```sh
+pacman -S mingw-w64-ucrt-x86_64-openocd
+```
+
+**macOS:** built with Xcode command line tools:
+
+Install Xcode command line tools
+```zsh
+xcode-select --install
+```
+
+Install dependencies with [Homebrew](https://brew.sh/) package manager
+```zsh
+brew install cmake protobuf wxwidgets nlohmann-json
+```
+
+Install dependency nng 1.12.0
+```zsh
+brew tap-new $USER/local
+brew tap --force homebrew/core
+brew trust $USER/local
+brew extract --version=1.12.0 nng $USER/local
+brew install nng@1.12.0
+```
+
+Install the runtime dependency OpenOCD
+```zsh
+brew install openocd
+```
 
 **2. Source:** libbsdl is a git submodule. Clone with `--recursive`, or
 fetch it in an existing clone (also after a pull that moved it):
@@ -100,7 +133,8 @@ cmake --install build
 
 This installs the plugin into the per-user plugin folder of your KiCad
 version, e.g. `~/.local/share/kicad/9.0/plugins/` (Linux) or
-`Documents\KiCad\10.0\plugins\` (Windows) – the version is taken from
+`Documents\KiCad\10.0\plugins\` (Windows) or
+`~/Documents/KiCad/10.0/plugins/` (macOS) – the version is taken from
 `kicad-cli version`; the configure step prints the folder it uses. To choose
 it yourself: `-DKICAD_VERSION=10.0` or `-DKICAD_PLUGIN_DIR=/path/to/plugins`.
 (An existing build folder remembers the folder from its first configure; use
@@ -200,7 +234,8 @@ the chip at the top; it needs a BSDL file and a reference (JTAG chain tab).
 the plugin folder the install step printed, e.g.
 `~/.local/share/kicad/9.0/plugins/com.github.danselmi.kicad-bscan/kicad-bscan`
 (Linux) or `Documents\KiCad\10.0\plugins\com.github.danselmi.kicad-bscan\kicad-bscan.exe`
-(Windows). The KiCad line then says "not connected"; the JTAG chain tab, the
+(Windows) or `~/Documents/KiCad/10.0/plugins/com.github.danselmi.kicad-bscan/kicad-bscan`
+(macOS). The KiCad line then says "not connected"; the JTAG chain tab, the
 Pins tab and the chip view work as usual (a reference is still needed per
 chip: any name), and the settings go to a file of their own (see above).
 
@@ -372,6 +407,7 @@ the two changes applied (each change page offers its patch under
 - "Stay on top" is ignored by some Wayland desktops (GNOME in particular);
   starting KiCad with `GDK_BACKEND=x11` helps.
 - Windows: no ready-made package yet.
+- macOS: no ready-made package yet.
 
 ## License
 

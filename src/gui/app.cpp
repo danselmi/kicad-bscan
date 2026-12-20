@@ -15,6 +15,7 @@
 #include <wx/log.h>
 #include <wx/stdpaths.h>
 #include <wx/weakref.h>
+#include <wx/taskbar.h>
 
 #include "app_icons.h"   // generated from icons/*.png
 #include "main_frame.h"
@@ -60,6 +61,13 @@ public:
         SetAppName( "kicad-bscan" );
         SetAppDisplayName( "Boundary Scan" );
 
+        const wxIconBundle appIconBundle = appIcons();
+
+#ifdef __APPLE__
+        m_dockIcon = std::make_unique<wxTaskBarIcon>(wxTBI_DOCK);
+        m_dockIcon->SetIcon(wxBitmapBundle::FromIconBundle(appIconBundle), "Boundary Scan");
+#endif
+
 #if wxCHECK_VERSION( 3, 3, 0 )
         // Follow the system's light/dark setting. GTK and macOS do that
         // anyway; Windows stays light unless asked, and only before the
@@ -91,7 +99,7 @@ public:
                         weakFrame->BringToFront();
                 } );
 
-        frame->SetIcons( appIcons() );
+        frame->SetIcons( appIconBundle );
         frame->Show();
         return true;
     }
@@ -105,6 +113,9 @@ public:
 
 private:
     std::unique_ptr<SingleInstance> m_instance;
+#ifdef __APPLE__
+    std::unique_ptr<wxTaskBarIcon> m_dockIcon;
+#endif
 };
 
 wxIMPLEMENT_APP( BscanApp );
